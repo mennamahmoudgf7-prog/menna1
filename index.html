@@ -2,93 +2,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Luxury Bedroom - Interactive VR Room</title>
 <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#171311;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#171311}
+
 #panel{
-  position:fixed;
-  z-index:9999;
-  top:10px;
-  left:10px;
-  width:min(340px,calc(100vw - 20px));
-  max-height:94vh;
-  overflow:auto;
-  padding:13px;
-  border-radius:14px;
-  background:rgba(45,29,25,.96);
-  color:#fff;
-  box-shadow:0 8px 30px #0006;
+position:fixed;z-index:9999;top:10px;left:10px;
+width:min(340px,calc(100vw - 20px));
+max-height:94vh;overflow:auto;padding:13px;
+border-radius:14px;background:rgba(45,29,25,.96);
+color:#fff;box-shadow:0 8px 30px #0006
 }
+
 #panel h2{
-  font-family:Georgia,serif;
-  font-size:20px;
-  margin:0 0 10px;
-  color:#ead7b8;
+font-family:Georgia,serif;font-size:20px;
+margin:0 0 10px;color:#ead7b8
 }
+
 .group{
-  border-top:1px solid #80685b;
-  padding-top:9px;
-  margin-top:9px;
+border-top:1px solid #80685b;
+padding-top:9px;margin-top:9px
 }
+
 .group b{
-  display:block;
-  color:#e4c99e;
-  font-size:12px;
-  letter-spacing:.7px;
-  margin-bottom:5px;
+display:block;color:#e4c99e;font-size:12px;
+letter-spacing:.7px;margin-bottom:5px
 }
+
 button{
-  border:0;
-  border-radius:7px;
-  padding:8px 9px;
-  margin:3px;
-  background:#f1e7d8;
-  color:#39251f;
-  font-weight:600;
-  cursor:pointer;
-  font-size:12px;
+border:0;border-radius:7px;padding:8px 9px;
+margin:3px;background:#f1e7d8;color:#39251f;
+font-weight:600;cursor:pointer;font-size:12px
 }
+
 button:hover{background:#d9bd91}
-button.dark{
-  background:#9a765b;
-  color:#fff;
-}
+button.dark{background:#9a765b;color:#fff}
+
 #status{
-  display:block;
-  font-size:11px;
-  color:#e8d8c4;
-  margin-top:8px;
+display:block;font-size:11px;
+color:#e8d8c4;margin-top:8px
 }
+
 #panel .small{
-  font-size:11px;
-  color:#d8c7b5;
-  line-height:1.4;
-  margin-top:6px;
+font-size:11px;color:#d8c7b5;
+line-height:1.4;margin-top:6px
 }
+
+/* 3DOF / 6DOF WINDOW */
+
+#dofModal{
+display:none;position:fixed;inset:0;z-index:10000;
+background:rgba(12,10,9,.72);padding:18px;
+align-items:center;justify-content:center
+}
+
+#dofModal.open{display:flex}
+
+.dof-card{
+width:min(720px,96vw);max-height:90vh;
+overflow:auto;background:#f4eee5;color:#38251f;
+border-radius:18px;padding:22px;
+box-shadow:0 18px 60px #0008
+}
+
+.dof-card h2{
+margin:0 0 8px;color:#633b32;
+font-family:Georgia,serif
+}
+
+.dof-grid{
+display:grid;grid-template-columns:1fr 1fr;
+gap:12px;margin-top:14px
+}
+
+.dof-box{
+background:#fffaf2;border:1px solid #d9c8b3;
+border-radius:12px;padding:13px
+}
+
+.dof-box h3{
+margin:0 0 8px;color:#70483b;font-size:17px
+}
+
+.axis{
+display:flex;gap:7px;align-items:center;
+margin:7px 0;font-size:13px
+}
+
+.axis strong{
+display:inline-grid;place-items:center;
+width:27px;height:27px;border-radius:7px;
+background:#70483b;color:white
+}
+
+.dof-note{
+margin-top:13px;padding:11px;
+border-radius:10px;background:#e8ded0;
+font-size:13px;line-height:1.5
+}
+
+@media(max-width:560px){
+.dof-grid{grid-template-columns:1fr}
+.dof-card{padding:16px}
+}
+
 @media(max-width:600px){
-  #panel{
-    width:260px;
-    max-height:80vh;
-    padding:9px;
-  }
-  button{
-    padding:7px;
-    font-size:11px;
-  }
+#panel{width:260px;max-height:80vh;padding:9px}
+button{padding:7px;font-size:11px}
 }
 </style>
 </head>
 
 <body>
+
+<!-- CONTROL PANEL -->
 
 <div id="panel">
 
@@ -160,20 +192,126 @@ button.dark{
 <button onclick="resetRoom()">Reset Design</button>
 </div>
 
+<!-- NEW 3DOF / 6DOF BUTTON -->
+
+<div class="group">
+<b>VR CONCEPT</b>
+<button class="dark" onclick="showDoF()">
+3DoF / 6DoF Explanation
+</button>
+</div>
+
 <div class="group">
 <b>VR EXPERIENCE</b>
 <button class="dark" id="enterVR">Enter VR</button>
 <button class="dark" id="exitVR" hidden>Exit VR</button>
 <button id="recenter" hidden>Recenter View</button>
+
 <div class="small">
-For phone motion tracking, open the page over HTTPS and allow motion-sensor access.
-VR split view is a mobile/Cardboard-style preview.
+For phone motion tracking, open the page over HTTPS
+and allow motion-sensor access. VR split view is a
+mobile/Cardboard-style preview.
 </div>
 </div>
 
 <span id="status">Ready - choose any design control.</span>
 
 </div>
+
+<!-- 3DOF / 6DOF EXPLANATION WINDOW -->
+
+<div id="dofModal" role="dialog"
+aria-modal="true" aria-labelledby="dofTitle"
+onclick="if(event.target===this)hideDoF()">
+
+<div class="dof-card">
+
+<h2 id="dofTitle">Understanding 3DoF and 6DoF</h2>
+
+<p>
+Degrees of Freedom describe how a user can move
+or look around in a virtual environment.
+</p>
+
+<div class="dof-grid">
+
+<section class="dof-box">
+
+<h3>3DoF — Rotation Only</h3>
+
+<div class="axis">
+<strong>?</strong>
+<span><b>Yaw:</b> turn left and right.</span>
+</div>
+
+<div class="axis">
+<strong>?</strong>
+<span><b>Pitch:</b> look up and down.</span>
+</div>
+
+<div class="axis">
+<strong>?</strong>
+<span><b>Roll:</b> tilt your phone sideways.</span>
+</div>
+
+<p>
+In this project, phone orientation controls
+the camera while the user stays in one position.
+</p>
+
+<b style="color:#39724d">
+Supported by this project
+</b>
+
+</section>
+
+<section class="dof-box">
+
+<h3>6DoF — Rotation + Translation</h3>
+
+<div class="axis">
+<strong>X</strong>
+<span>Move left and right.</span>
+</div>
+
+<div class="axis">
+<strong>Y</strong>
+<span>Move up and down.</span>
+</div>
+
+<div class="axis">
+<strong>Z</strong>
+<span>Move forward and backward.</span>
+</div>
+
+<p>
+It combines the three rotations with physical
+position tracking in three directions.
+</p>
+
+<b style="color:#9a563c">
+Not supported by this prototype
+</b>
+
+</section>
+
+</div>
+
+<div class="dof-note">
+<b>Project limitation:</b>
+This room demonstrates 3DoF rotation using
+DeviceOrientationEvent. It does not track the
+phone's position in space, so it does not provide
+true 6DoF. Additional positional-tracking hardware
+or a supported tracking system would be required.
+</div>
+
+<button class="dark" onclick="hideDoF()">Close</button>
+
+</div>
+</div>
+
+<!-- 3D ROOM -->
 
 <a-scene
 vr-mode-ui="enabled:false"
@@ -238,38 +376,31 @@ color="#F4EEE5">
 
 <a-box position="-1.65 1.7 -4.42"
 width="1.25" height="1.65" depth="0.035"
-color="#C6A46A">
-</a-box>
+color="#C6A46A"></a-box>
 
 <a-box position="-1.65 1.7 -4.39"
 width="1.12" height="1.5" depth="0.025"
-color="#F2E9DC">
-</a-box>
+color="#F2E9DC"></a-box>
 
 <a-box position="-1.65 1.7 -4.37"
 width="0.65" height="0.85" depth="0.02"
-color="#A78B72">
-</a-box>
+color="#A78B72"></a-box>
 
 <a-box position="1.65 1.7 -4.42"
 width="1.25" height="1.65" depth="0.035"
-color="#C6A46A">
-</a-box>
+color="#C6A46A"></a-box>
 
 <a-box position="1.65 1.7 -4.39"
 width="1.12" height="1.5" depth="0.025"
-color="#F2E9DC">
-</a-box>
+color="#F2E9DC"></a-box>
 
 <a-box position="1.65 1.7 -4.37"
 width="0.65" height="0.85" depth="0.02"
-color="#A78B72">
-</a-box>
+color="#A78B72"></a-box>
 
 <a-box position="0 2.9 -4.4"
 width="5.4" height="0.045" depth="0.05"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 </a-entity>
 
@@ -279,8 +410,7 @@ color="#C6A46A" class="metal">
 
 <a-box position="2.91 1.85 -1.0"
 width="0.04" height="1.75" depth="2.0"
-color="#6D7C82">
-</a-box>
+color="#6D7C82"></a-box>
 
 <a-box position="2.87 1.85 -1.0"
 width="0.05" height="1.62" depth="1.86"
@@ -288,31 +418,26 @@ color="#B9D0D5"
 material="opacity:0.55;transparent:true">
 </a-box>
 
+<a-box position="2.82 1.85 -1.0"
+width="0.12" height="1.85" depth="0.12"
+color="#C6A46A" class="metal"></a-box>
+
 <a-box position="2.82 1.85 -1.95"
 width="0.12" height="1.85" depth="0.12"
-color="#C6A46A" class="metal">
-</a-box>
-
-<a-box position="2.82 1.85 -0.05"
-width="0.12" height="1.85" depth="0.12"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 <a-box position="2.78 1.85 -1.0"
 width="0.18" height="1.95" depth="0.48"
-color="#E9DFD1" class="curtain">
-</a-box>
+color="#E9DFD1" class="curtain"></a-box>
 
 <a-box position="2.78 1.85 -0.05"
 width="0.18" height="1.95" depth="0.48"
-color="#E9DFD1" class="curtain">
-</a-box>
+color="#E9DFD1" class="curtain"></a-box>
 
 <a-cylinder position="2.72 2.86 -1.0"
 rotation="90 0 0"
 radius="0.035" height="2.15"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 </a-entity>
 
@@ -322,18 +447,15 @@ color="#C6A46A" class="metal">
 
 <a-box position="0 0.015 -2.0"
 width="4.2" height="0.025" depth="3.15"
-color="#BBA58D">
-</a-box>
+color="#BBA58D"></a-box>
 
 <a-box position="0 0.03 -2.0"
 width="4.0" height="0.018" depth="2.95"
-color="#E9DFD1">
-</a-box>
+color="#E9DFD1"></a-box>
 
 <a-box position="0 0.043 -2.0"
 width="3.8" height="0.012" depth="2.75"
-color="#D7C7B5">
-</a-box>
+color="#D7C7B5"></a-box>
 
 </a-entity>
 
@@ -343,70 +465,57 @@ color="#D7C7B5">
 
 <a-box position="0 0.32 0.1"
 width="2.35" height="0.48" depth="2.65"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="0 0.64 0.12"
 width="2.28" height="0.24" depth="2.55"
-color="#E8DFD2" class="bedding">
-</a-box>
+color="#E8DFD2" class="bedding"></a-box>
 
 <a-box position="0 0.82 -1.18"
 width="2.55" height="1.55" depth="0.2"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="0 0.84 -1.06"
 width="2.35" height="1.28" depth="0.08"
-color="#8A263A" class="bedding">
-</a-box>
+color="#8A263A" class="bedding"></a-box>
 
 <a-box position="0 0.96 0.1"
 width="2.2" height="0.12" depth="1.95"
-color="#E8DFD2" class="bedding">
-</a-box>
+color="#E8DFD2" class="bedding"></a-box>
 
 <a-box position="0 1.03 0.72"
 width="2.18" height="0.08" depth="0.62"
-color="#B58D73" class="bedding">
-</a-box>
+color="#B58D73" class="bedding"></a-box>
 
 <a-box position="-0.62 1.12 -0.65"
 width="0.72" height="0.2" depth="0.42"
-color="#F5F0E8" class="bedding">
-</a-box>
+color="#F5F0E8" class="bedding"></a-box>
 
 <a-box position="0.62 1.12 -0.65"
 width="0.72" height="0.2" depth="0.42"
-color="#F5F0E8" class="bedding">
-</a-box>
+color="#F5F0E8" class="bedding"></a-box>
 
 <a-box position="0 1.18 -0.35"
 width="1.35" height="0.12" depth="0.3"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 <!-- BED LEGS -->
 
 <a-box position="-1.0 0.15 1.15"
 width="0.13" height="0.3" depth="0.13"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="1.0 0.15 1.15"
 width="0.13" height="0.3" depth="0.13"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="-1.0 0.15 -1.0"
 width="0.13" height="0.3" depth="0.13"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="1.0 0.15 -1.0"
 width="0.13" height="0.3" depth="0.13"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 </a-entity>
 
@@ -416,23 +525,19 @@ color="#4A3026" class="wood">
 
 <a-box position="-1.65 0.38 -3.05"
 width="0.75" height="0.72" depth="0.68"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="-1.65 0.72 -2.69"
 width="0.7" height="0.025" depth="0.025"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 <a-box position="1.65 0.38 -3.05"
 width="0.75" height="0.72" depth="0.68"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="1.65 0.72 -2.69"
 width="0.7" height="0.025" depth="0.025"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 </a-entity>
 
@@ -442,33 +547,27 @@ color="#C6A46A" class="metal">
 
 <a-cylinder position="-1.65 0.82 -3.05"
 radius="0.12" height="0.08"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-cylinder position="-1.65 1.08 -3.05"
 radius="0.025" height="0.48"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-cone position="-1.65 1.36 -3.05"
 radius-bottom="0.2" radius-top="0.1"
-height="0.22" color="#F2E4CD">
-</a-cone>
+height="0.22" color="#F2E4CD"></a-cone>
 
 <a-cylinder position="1.65 0.82 -3.05"
 radius="0.12" height="0.08"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-cylinder position="1.65 1.08 -3.05"
 radius="0.025" height="0.48"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-cone position="1.65 1.36 -3.05"
 radius-bottom="0.2" radius-top="0.1"
-height="0.22" color="#F2E4CD">
-</a-cone>
+height="0.22" color="#F2E4CD"></a-cone>
 
 </a-entity>
 
@@ -478,23 +577,19 @@ height="0.22" color="#F2E4CD">
 
 <a-box position="-2.55 1.25 -1.75"
 width="0.72" height="2.5" depth="2.0"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="-2.15 1.25 -2.25"
 width="0.025" height="2.25" depth="0.82"
-color="#B08A58" class="metal">
-</a-box>
+color="#B08A58" class="metal"></a-box>
 
 <a-box position="-2.15 1.25 -1.25"
 width="0.025" height="2.25" depth="0.82"
-color="#B08A58" class="metal">
-</a-box>
+color="#B08A58" class="metal"></a-box>
 
 <a-box position="-2.12 1.25 -1.75"
 width="0.035" height="2.3" depth="0.035"
-color="#C6A46A" class="metal">
-</a-box>
+color="#C6A46A" class="metal"></a-box>
 
 </a-entity>
 
@@ -504,30 +599,25 @@ color="#C6A46A" class="metal">
 
 <a-box position="2.35 0.82 -3.55"
 width="1.0" height="0.12" depth="0.55"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="2.0 0.42 -3.55"
 width="0.12" height="0.78" depth="0.45"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="2.7 0.42 -3.55"
 width="0.12" height="0.78" depth="0.45"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-cylinder position="2.35 1.55 -3.53"
 radius="0.48" height="0.06"
 rotation="90 0 0"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-cylinder position="2.35 1.55 -3.49"
 radius="0.41" height="0.025"
 rotation="90 0 0"
-color="#AFC1C5">
-</a-cylinder>
+color="#AFC1C5"></a-cylinder>
 
 </a-entity>
 
@@ -537,18 +627,15 @@ color="#AFC1C5">
 
 <a-box position="0 0.48 0.15"
 width="1.75" height="0.22" depth="0.48"
-color="#8A263A" class="bedding">
-</a-box>
+color="#8A263A" class="bedding"></a-box>
 
 <a-box position="-0.68 0.22 0.15"
 width="0.1" height="0.45" depth="0.1"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 <a-box position="0.68 0.22 0.15"
 width="0.1" height="0.45" depth="0.1"
-color="#4A3026" class="wood">
-</a-box>
+color="#4A3026" class="wood"></a-box>
 
 </a-entity>
 
@@ -558,20 +645,16 @@ color="#4A3026" class="wood">
 
 <a-cylinder position="2.45 0.28 -0.1"
 radius="0.25" height="0.5"
-color="#A67B5B">
-</a-cylinder>
+color="#A67B5B"></a-cylinder>
 
 <a-sphere position="2.45 0.85 -0.1"
-radius="0.38" color="#667653">
-</a-sphere>
+radius="0.38" color="#667653"></a-sphere>
 
 <a-sphere position="2.2 0.95 -0.05"
-radius="0.22" color="#788762">
-</a-sphere>
+radius="0.22" color="#788762"></a-sphere>
 
 <a-sphere position="2.65 1.05 -0.18"
-radius="0.25" color="#5E704E">
-</a-sphere>
+radius="0.25" color="#5E704E"></a-sphere>
 
 </a-entity>
 
@@ -581,33 +664,26 @@ radius="0.25" color="#5E704E">
 
 <a-cylinder position="0 0.12 0"
 radius="0.035" height="0.25"
-color="#C6A46A" class="metal">
-</a-cylinder>
+color="#C6A46A" class="metal"></a-cylinder>
 
 <a-torus position="0 -0.08 0"
 radius="0.48" radius-tubular="0.035"
-color="#C6A46A" class="metal">
-</a-torus>
+color="#C6A46A" class="metal"></a-torus>
 
 <a-sphere position="0 -0.12 0"
-radius="0.12" color="#F7D99F">
-</a-sphere>
+radius="0.12" color="#F7D99F"></a-sphere>
 
 <a-sphere position="0.45 -0.08 0"
-radius="0.09" color="#F7D99F">
-</a-sphere>
+radius="0.09" color="#F7D99F"></a-sphere>
 
 <a-sphere position="-0.45 -0.08 0"
-radius="0.09" color="#F7D99F">
-</a-sphere>
+radius="0.09" color="#F7D99F"></a-sphere>
 
 <a-sphere position="0 0.0 0.45"
-radius="0.09" color="#F7D99F">
-</a-sphere>
+radius="0.09" color="#F7D99F"></a-sphere>
 
 <a-sphere position="0 0.0 -0.45"
-radius="0.09" color="#F7D99F">
-</a-sphere>
+radius="0.09" color="#F7D99F"></a-sphere>
 
 </a-entity>
 
@@ -631,135 +707,136 @@ const statusEl = $('#status');
 // WALL COLORS
 
 function setWall(c){
-  ['#backWall','#leftWall','#rightWall']
-  .forEach(s=>$(s).setAttribute('color',c));
-  statusEl.textContent='Wall color updated.';
+['#backWall','#leftWall','#rightWall']
+.forEach(s=>$(s).setAttribute('color',c));
+statusEl.textContent='Wall color updated.';
 }
 
 // BEDDING COLORS
 
 function setBedding(c){
-  document.querySelectorAll('.bedding')
-  .forEach(e=>e.setAttribute('color',c));
-  statusEl.textContent='Bedding and upholstered accents updated.';
+document.querySelectorAll('.bedding')
+.forEach(e=>e.setAttribute('color',c));
+statusEl.textContent='Bedding and upholstered accents updated.';
 }
 
 // WOOD COLORS
 
 function setWood(c){
-  document.querySelectorAll('.wood')
-  .forEach(e=>e.setAttribute('color',c));
-  statusEl.textContent='Wood finish updated.';
+document.querySelectorAll('.wood')
+.forEach(e=>e.setAttribute('color',c));
+statusEl.textContent='Wood finish updated.';
 }
 
 // METAL COLORS
 
 function setMetal(c){
-  document.querySelectorAll('.metal')
-  .forEach(e=>e.setAttribute('color',c));
-  statusEl.textContent='Metal finish updated.';
+document.querySelectorAll('.metal')
+.forEach(e=>e.setAttribute('color',c));
+statusEl.textContent='Metal finish updated.';
 }
 
 // FLOOR COLORS
 
 function setFloor(c){
-  document.querySelector('.floorSurface')
-  .setAttribute('color',c);
-  statusEl.textContent='Floor finish updated.';
+document.querySelector('.floorSurface')
+.setAttribute('color',c);
+statusEl.textContent='Floor finish updated.';
 }
 
 // CURTAINS COLORS
 
 function setCurtains(c){
-  document.querySelectorAll('.curtain')
-  .forEach(e=>e.setAttribute('color',c));
-  statusEl.textContent='Curtain color updated.';
+document.querySelectorAll('.curtain')
+.forEach(e=>e.setAttribute('color',c));
+statusEl.textContent='Curtain color updated.';
 }
 
-// LIGHTING CONTROL
+// LIGHTING
 
 function setLight(v){
-  $('#ambient').setAttribute('light','intensity',v);
-  $('#mainLight').setAttribute(
-    'light','intensity',Math.max(.25,v*.85)
-  );
-  $('#chandelierLight').setAttribute('light','intensity',v);
-  statusEl.textContent='Lighting intensity: '+v;
+$('#ambient').setAttribute('light','intensity',v);
+$('#mainLight').setAttribute(
+'light','intensity',Math.max(.25,v*.85)
+);
+$('#chandelierLight').setAttribute('light','intensity',v);
+statusEl.textContent='Lighting intensity: '+v;
 }
-
-// CHANDELIER CONTROL
 
 function toggleChandelier(){
-  const e=$('#chandelier');
-  e.object3D.visible=!e.object3D.visible;
+const e=$('#chandelier');
+e.object3D.visible=!e.object3D.visible;
 
-  $('#chandelierLight').setAttribute(
-    'light','intensity',
-    e.object3D.visible ? 0.8 : 0
-  );
+$('#chandelierLight').setAttribute(
+'light','intensity',e.object3D.visible ? 0.8 : 0
+);
 
-  statusEl.textContent=
-    'Chandelier '+(e.object3D.visible?'on':'off');
+statusEl.textContent=
+'Chandelier '+(e.object3D.visible?'on':'off');
 }
 
-// BEDSIDE LAMPS CONTROL
-
 function toggleLamps(){
-  const e=$('#bedLamps');
-  e.object3D.visible=!e.object3D.visible;
-  statusEl.textContent=
-    'Bedside lamps '+(e.object3D.visible?'on':'off');
+const e=$('#bedLamps');
+e.object3D.visible=!e.object3D.visible;
+
+statusEl.textContent=
+'Bedside lamps '+(e.object3D.visible?'on':'off');
 }
 
 // SHOW / HIDE FURNITURE
 
 function toggle(id){
-  const e=$('#'+id);
-  e.object3D.visible=!e.object3D.visible;
+const e=$('#'+id);
+e.object3D.visible=!e.object3D.visible;
 
-  statusEl.textContent=
-    id+' '+(e.object3D.visible?'shown':'hidden');
+statusEl.textContent=
+id+' '+(e.object3D.visible?'shown':'hidden');
 }
 
 // CAMERA VIEWS
 
 function lookAt(x,y,z,tx,ty,tz){
-  const c=$('#camera');
-  c.setAttribute('position',{x,y,z});
-  c.object3D.lookAt(tx,ty,tz);
-  statusEl.textContent='Camera view changed.';
+const c=$('#camera');
+c.setAttribute('position',{x,y,z});
+c.object3D.lookAt(tx,ty,tz);
+statusEl.textContent='Camera view changed.';
+}
+
+// 3DOF / 6DOF WINDOW
+
+function showDoF(){
+document.getElementById('dofModal')
+.classList.add('open');
+}
+
+function hideDoF(){
+document.getElementById('dofModal')
+.classList.remove('open');
 }
 
 // RESET DESIGN
 
 function resetRoom(){
 
-  setWall('#E9DFD1');
-  setBedding('#E8DFD2');
-  setWood('#4A3026');
-  setMetal('#C6A46A');
-  setFloor('#CDBDA8');
-  setCurtains('#E9DFD1');
+setWall('#E9DFD1');
+setBedding('#E8DFD2');
+setWood('#4A3026');
+setMetal('#C6A46A');
+setFloor('#CDBDA8');
+setCurtains('#E9DFD1');
+setLight(.8);
 
-  setLight(.8);
+[
+'wardrobe','vanity','bench','plants',
+'wallArt','rug','chandelier','bedLamps'
+].forEach(id=>{
+$('#'+id).object3D.visible=true;
+});
 
-  [
-    'wardrobe',
-    'vanity',
-    'bench',
-    'plants',
-    'wallArt',
-    'rug',
-    'chandelier',
-    'bedLamps'
-  ].forEach(id=>{
-    $('#'+id).object3D.visible=true;
-  });
+lookAt(0,1.65,1.8,0,1.2,-2);
 
-  lookAt(0,1.65,1.8,0,1.2,-2);
-
-  statusEl.textContent=
-    'Design reset to the luxury bedroom default.';
+statusEl.textContent=
+'Design reset to the luxury bedroom default.';
 }
 
 // MOBILE VR EXPERIENCE
@@ -784,100 +861,94 @@ const q=new T.Quaternion();
 const zAxis=new T.Vector3(0,0,1);
 
 const fix=new T.Quaternion(
-  -Math.sqrt(.5),0,0,Math.sqrt(.5)
+-Math.sqrt(.5),0,0,Math.sqrt(.5)
 );
 
 function onOrientation(e){
 
-  if(
-    e.alpha==null ||
-    e.beta==null ||
-    e.gamma==null
-  ) return;
+if(
+e.alpha==null ||
+e.beta==null ||
+e.gamma==null
+)return;
 
-  const angle=
-    screen.orientation?.angle ??
-    window.orientation ??
-    0;
+const angle=
+screen.orientation?.angle ??
+window.orientation ??
+0;
 
-  euler.set(
-    T.MathUtils.degToRad(e.beta),
-    T.MathUtils.degToRad(e.alpha),
-    -T.MathUtils.degToRad(e.gamma),
-    'YXZ'
-  );
+euler.set(
+T.MathUtils.degToRad(e.beta),
+T.MathUtils.degToRad(e.alpha),
+-T.MathUtils.degToRad(e.gamma),
+'YXZ'
+);
 
-  raw=new T.Quaternion()
-    .setFromEuler(euler)
-    .multiply(fix)
-    .multiply(
-      q.setFromAxisAngle(
-        zAxis,
-        -T.MathUtils.degToRad(angle)
-      )
-    );
+raw=new T.Quaternion()
+.setFromEuler(euler)
+.multiply(fix)
+.multiply(
+q.setFromAxisAngle(
+zAxis,
+-T.MathUtils.degToRad(angle)
+)
+);
 
-  if(!reference){
-    reference=raw.clone();
-  }
+if(!reference){
+reference=raw.clone();
+}
 
-  camera.object3D.quaternion.copy(
-    savedRotation
-  ).multiply(
-    reference.clone().invert().multiply(raw)
-  );
+camera.object3D.quaternion.copy(
+savedRotation
+).multiply(
+reference.clone().invert().multiply(raw)
+);
+
 }
 
 // STEREO RENDERING
 
 scene.addEventListener('loaded',()=>{
 
-  const renderer=scene.renderer;
+const renderer=scene.renderer;
 
-  stereo=new T.StereoCamera();
-  stereo.eyeSep=.064;
-  stereo.aspect=.5;
+stereo=new T.StereoCamera();
+stereo.eyeSep=.064;
+stereo.aspect=.5;
 
-  originalRender=renderer.render.bind(renderer);
-  screenSize=new T.Vector2();
+originalRender=renderer.render.bind(renderer);
+screenSize=new T.Vector2();
 
-  renderer.render=function(world,cam){
+renderer.render=function(world,cam){
 
-    if(!vrActive || cam!==scene.camera){
-      return originalRender(world,cam);
-    }
+if(!vrActive || cam!==scene.camera){
+return originalRender(world,cam);
+}
 
-    cam.updateMatrixWorld(true);
-    stereo.update(cam);
+cam.updateMatrixWorld(true);
+stereo.update(cam);
 
-    renderer.getSize(screenSize);
+renderer.getSize(screenSize);
 
-    const w=Math.floor(screenSize.x/2);
-    const h=screenSize.y;
+const w=Math.floor(screenSize.x/2);
+const h=screenSize.y;
 
-    renderer.setScissorTest(true);
+renderer.setScissorTest(true);
 
-    renderer.setViewport(0,0,w,h);
-    renderer.setScissor(0,0,w,h);
+renderer.setViewport(0,0,w,h);
+renderer.setScissor(0,0,w,h);
 
-    originalRender(world,stereo.cameraL);
+originalRender(world,stereo.cameraL);
 
-    renderer.setViewport(
-      w,0,screenSize.x-w,h
-    );
+renderer.setViewport(w,0,screenSize.x-w,h);
+renderer.setScissor(w,0,screenSize.x-w,h);
 
-    renderer.setScissor(
-      w,0,screenSize.x-w,h
-    );
+originalRender(world,stereo.cameraR);
 
-    originalRender(world,stereo.cameraR);
+renderer.setScissorTest(false);
+renderer.setViewport(0,0,screenSize.x,h);
 
-    renderer.setScissorTest(false);
-
-    renderer.setViewport(
-      0,0,screenSize.x,h
-    );
-  };
+};
 
 });
 
@@ -885,110 +956,99 @@ scene.addEventListener('loaded',()=>{
 
 enter.addEventListener('click',async()=>{
 
-  if(!window.isSecureContext){
-    statusEl.textContent=
-      'Open this page using HTTPS to enable phone sensors.';
-    return;
-  }
+if(!window.isSecureContext){
+statusEl.textContent=
+'Open this page using HTTPS to enable phone sensors.';
+return;
+}
 
-  if(!window.DeviceOrientationEvent){
-    statusEl.textContent=
-      'Motion sensors are not available on this device.';
-    return;
-  }
+if(!window.DeviceOrientationEvent){
+statusEl.textContent=
+'Motion sensors are not available on this device.';
+return;
+}
 
-  try{
+try{
 
-    if(
-      typeof DeviceOrientationEvent.requestPermission==='function' &&
-      await DeviceOrientationEvent.requestPermission()!=='granted'
-    ){
-      statusEl.textContent=
-        'Motion permission was not granted.';
-      return;
-    }
+if(
+typeof DeviceOrientationEvent.requestPermission==='function' &&
+await DeviceOrientationEvent.requestPermission()!=='granted'
+){
+statusEl.textContent='Motion permission was not granted.';
+return;
+}
 
-  }catch(err){
+}catch(err){
 
-    statusEl.textContent=
-      'Could not access motion sensors.';
-    return;
-  }
+statusEl.textContent='Could not access motion sensors.';
+return;
 
-  savedRotation=camera.object3D.quaternion.clone();
+}
 
-  reference=null;
-  raw=null;
+savedRotation=camera.object3D.quaternion.clone();
 
-  camera.setAttribute(
-    'look-controls','enabled',false
-  );
+reference=null;
+raw=null;
 
-  camera.setAttribute(
-    'wasd-controls','enabled',false
-  );
+camera.setAttribute('look-controls','enabled',false);
+camera.setAttribute('wasd-controls','enabled',false);
 
-  vrActive=true;
+vrActive=true;
 
-  document.querySelectorAll(
-    '#panel .group:not(:last-child)'
-  ).forEach(g=>g.hidden=true);
+document.querySelectorAll(
+'#panel .group:not(:last-child)'
+).forEach(g=>g.hidden=true);
 
-  enter.hidden=true;
-  exit.hidden=false;
-  recenter.hidden=false;
+enter.hidden=true;
+exit.hidden=false;
+recenter.hidden=false;
 
-  statusEl.textContent=
-    'VR mode active - rotate your phone to look around.';
+statusEl.textContent=
+'VR mode active - rotate your phone to look around.';
 
-  window.addEventListener(
-    'deviceorientation',
-    onOrientation
-  );
+window.addEventListener(
+'deviceorientation',onOrientation
+);
 
 });
 
-// RECENTER VIEW
+// RECENTER
 
 recenter.addEventListener('click',()=>{
 
-  if(raw) reference=raw.clone();
+if(raw)reference=raw.clone();
 
-  statusEl.textContent='View recentered.';
+statusEl.textContent='View recentered.';
+
 });
 
 // EXIT VR
 
 exit.addEventListener('click',()=>{
 
-  vrActive=false;
+vrActive=false;
 
-  window.removeEventListener(
-    'deviceorientation',
-    onOrientation
-  );
+window.removeEventListener(
+'deviceorientation',onOrientation
+);
 
-  if(savedRotation){
-    camera.object3D.quaternion.copy(savedRotation);
-  }
+if(savedRotation){
+camera.object3D.quaternion.copy(savedRotation);
+}
 
-  camera.setAttribute(
-    'look-controls','enabled',true
-  );
+camera.setAttribute('look-controls','enabled',true);
+camera.setAttribute('wasd-controls','enabled',true);
 
-  camera.setAttribute(
-    'wasd-controls','enabled',true
-  );
+document.querySelectorAll(
+'#panel .group'
+).forEach(g=>g.hidden=false);
 
-  document.querySelectorAll(
-    '#panel .group'
-  ).forEach(g=>g.hidden=false);
+enter.hidden=false;
+exit.hidden=true;
+recenter.hidden=true;
 
-  enter.hidden=false;
-  exit.hidden=true;
-  recenter.hidden=true;
+statusEl.textContent='Exited VR mode.';
 
-  statusEl.textContent='Exited VR mode.';
 });
 
 </script>
